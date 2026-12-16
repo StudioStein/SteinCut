@@ -3,29 +3,44 @@
 Editor de vídeo **local-first** que roda 100% no navegador. Sem backend, sem upload, sem instalação.
 Mídia fica no seu computador (IndexedDB), o projeto é salvo automaticamente no navegador (localStorage).
 
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-b5f24b)](./LICENSE)
+[![Sem backend](https://img.shields.io/badge/backend-nenhum-b5f24b)]()
+[![Chrome/Edge](https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-b5f24b)]()
+
 > Feito para máquinas modestas: canvas 2D + WebAudio em vez de WebGL pesado, preview em resolução reduzida e UI enxuta.
 
 ---
 
-## Como abrir
+## Rodando
 
-O app usa ES Modules, então precisa de um servidor HTTP (não funciona com `file://`).
+Requisitos: **Node 18+** e Chrome/Edge atuais.
 
-**Com XAMPP (recomendado)**
-1. Coloque a pasta em `C:\xampp\htdocs\SteinCut`
-2. Ligue o Apache
-3. Abra <http://localhost/SteinCut>
-
-**Alternativas**
 ```bash
-# Node
-npx serve .
-
-# Python
-python -m http.server 8080
+npm run dev     # gera js/config.js e sobe em http://localhost:5173
 ```
 
-Requisitos: Chrome/Edge atuais (Canvas 2D, WebAudio, MediaRecorder, IndexedDB). Para a exportação rápida, WebCodecs (H.264/AAC ou VP9/Opus); sem ele o app usa o modo tempo real.
+O app usa ES Modules, então precisa rodar por HTTP — o `npm run dev` já sobe um servidor estático sem nenhuma dependência. (Também funciona em qualquer servidor estático: `python -m http.server`, etc.)
+
+### Chaves de API (para desenvolver)
+
+As chaves **não ficam no repositório**. Crie um `.env` na raiz com:
+
+```bash
+PEXELS_KEY=...
+FREESOUND_KEY=...
+```
+
+e rode `npm run config` (o `npm run dev` já faz isso). Sem chave o app funciona normalmente — só os bancos de imagens/vídeos e de sons ficam indisponíveis.
+
+### Deploy no Netlify
+
+- **Build command**: `npm run build`
+- **Publish directory**: `.`
+- **Environment variables**: `PEXELS_KEY` e `FREESOUND_KEY` (Site settings → Environment variables)
+
+O `netlify.toml` já deixa isso configurado.
+
+Requisitos de navegador: Chrome/Edge atuais (Canvas 2D, WebAudio, MediaRecorder, IndexedDB). Para a exportação rápida, WebCodecs (H.264/AAC ou VP9/Opus); sem ele o app usa o modo tempo real.
 
 ---
 
@@ -220,7 +235,7 @@ Principais membros: `project`, `state`, `assets`, `addText`, `addAsset`, `addCli
 - Reverse de vídeos longos é feito em tempo real e pode ficar pesado.
 - Grupos não podem ser aninhados (um grupo dentro de outro); agrupar uma camada já agrupada a move para o novo grupo.
 - Transcrição com Whisper baixa o runtime e o modelo (~120 MB no tiny) na primeira vez; depois fica em cache (OPFS) e roda offline. Para WASM com threads, sirva a página com COOP/COEP (`same-origin` / `require-corp`) — sem isso o navegador cai no modo single-thread, mais lento.
-- Pexels usa uma chave padrão embutida (ofuscada); a cota da API é compartilhada por quem usa a mesma chave
+- Pexels e Freesound usam chaves injetadas no build (ENV); sem elas os bancos ficam indisponíveis. Quem usa a mesma chave divide a cota
 - Alguns formatos de vídeo (ex.: HEVC em MP4) podem não abrir no Chrome.
 - A waveform progressiva usa **1 ponto por frame a 60 fps** e desenha a imagem em resolução nativa (até 65.000 px, o limite do canvas no Chrome). Mídias acima de ~18 minutos são reamostradas nesse teto.
 - Os frames do filmstrip são extraídos na hora e ficam num cache em memória (240 por mídia, em passos de 50 ms). Eles não são salvos no projeto: ao reabrir a página, só o trecho visível é extraído de novo.

@@ -16,4 +16,6 @@ desktop.ini
 
 # segredos / exportações locais
 .env
+.env.*
+js/config.js
 *.steincut.json

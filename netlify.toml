@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Sem necessidade de function: o app é 100% estático.

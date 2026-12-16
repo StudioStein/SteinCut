@@ -1,0 +1,17 @@
+{
+  "name": "steincut",
+  "version": "0.10.32",
+  "private": true,
+  "description": "Editor de vídeo local-first que roda 100% no navegador",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/config.mjs && node scripts/serve.mjs",
+    "start": "npm run dev",
+    "config": "node scripts/config.mjs",
+    "build": "node scripts/config.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -7,7 +7,7 @@ import { loadSettings, saveSettings, getFolderLink, putFolderLink } from './db.j
 import { FONTS } from './render.js';
 import { transcribeProject, WHISPER_MODELS, WHISPER_LANGS } from './whisper.js';
 import { searchSounds, previewURL, soundFileName, SOUND_SORTS } from './audiostock.js';
-import { DEFAULT_PEXELS_KEY } from './keys.js';
+import { DEFAULT_PEXELS_KEY, DEFAULT_FREESOUND_KEY } from './keys.js';
 
 let body;
 let tab = 'media';
@@ -737,6 +737,7 @@ function soundBankSection(wrap) {
   };
 
   const doSearch = async (query, pg = 1, append = false) => {
+    if (!DEFAULT_FREESOUND_KEY) return;
     if (!append) { bank.items = []; bank.count = 0; list.innerHTML = ''; }
     bank.q = query;
     bank.sort = sortSel.value;
@@ -759,7 +760,8 @@ function soundBankSection(wrap) {
 
   wrap.append(input, sortSel, more, list, status);
   if (bank.items.length) renderList();
-  else doSearch('', 1);
+  else if (DEFAULT_FREESOUND_KEY) doSearch('', 1);
+  else status.textContent = 'Sem chave do Freesound: defina FREESOUND_KEY no .env e rode npm run config.';
 }
 
 /* -------------------------------- stock -------------------------------- */
@@ -781,6 +783,7 @@ function stockPanel() {
   moreBtn.hidden = true;
   const results = h('div.asset-grid', { id: 'pxres' });
   wrap.append(searchRow, tabRow, sortRow, results, moreBtn);
+  if (!pexelsKey()) wrap.append(hint('Sem chave do Pexels: defina PEXELS_KEY no .env e rode npm run config.'));
   wrap.append(hint('Grátis para uso comercial pela licença Pexels. O arquivo é baixado para a biblioteca local quando possível.'));
 
   let data = { photos: [], videos: [] };
@@ -930,6 +933,7 @@ function stockPanel() {
     if (!q) return;
     query = q;
     const key = pexelsKey();
+    if (!key) { toast('Defina PEXELS_KEY no .env e rode npm run config', 'err'); return; }
     data = { photos: [], videos: [] };
     pages.photos = 1;
     pages.videos = 1;
