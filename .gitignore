@@ -1,0 +1,19 @@
+# dependências e builds
+node_modules/
+dist/
+build/
+*.log
+
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editores
+.vscode/
+.idea/
+*.swp
+
+# segredos / exportações locais
+.env
+*.steincut.json

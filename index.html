@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SteinCut — editor de vídeo local</title>
+<meta name="theme-color" content="#0a0b0d" />
+<meta name="description" content="Editor de vídeo no navegador: rápido, local, sem backend." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b5f24b'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='800' font-family='Arial' text-anchor='middle' fill='%230b0d0a'%3ES%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/app.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Montserrat:wght@400;700;900&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;700;900&family=Roboto:wght@400;700;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9.5 6 4 11.5 9.5 17v-3.4c3.6 0 6.4 1 8.5 4.2-.5-5-3.4-8.1-8.5-8.4z"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M14.5 6 20 11.5 14.5 17v-3.4c-3.6 0-6.4 1-8.5 4.2.5-5 3.4-8.1 8.5-8.4z"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M6.5 3 12 15l1.4-3L8.6 3zM17.5 3 12 15l-1.4-3L15.4 3zM6 17.2a2.6 2.6 0 1 0 1.2 4.9 2.6 2.6 0 0 0-1.2-4.9zm12 0a2.6 2.6 0 1 0-1.2 4.9 2.6 2.6 0 0 0 1.2-4.9z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7z"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M4 4h4v8a4 4 0 0 0 8 0V4h4v8a8 8 0 0 1-16 0zm0 11h4v5H4zm12 0h4v5h-4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m12 2 1.7 2.7 3.1-.6.4 3.1 2.8 1.4-1.5 2.8 1.5 2.8-2.8 1.4-.4 3.1-3.1-.6L12 22l-1.7-2.7-3.1.6-.4-3.1L4 15.4l1.5-2.8L4 9.8l2.8-1.4.4-3.1 3.1.6zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M11 3h2v9h3.5L12 18 7.5 12H11zM4 19h16v2H4z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M11 21h2v-9h3.5L12 6 7.5 12H11zM4 3h16v2H4z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5h6l2 2h10v13H3z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 5c5 0 9 4.6 9 7s-4 7-9 7-9-4.6-9-7 4-7 9-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9zm11.5-2.4a7 7 0 0 1 0 10.8v-2.3a4.6 4.6 0 0 0 0-6.2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10h2V7a4 4 0 1 1 8 0v3h2v10H6zm4 0h4V7a2 2 0 1 0-4 0z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 6h12v12H3zm14 4 4-3v10l-4-3z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm3 3.5A1.8 1.8 0 1 0 9.6 8.5 1.8 1.8 0 0 0 6 8.5zM5 17h14l-4.6-7-3 4-2-2.4z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 10h3v4H4zm5-4h2v12H9zm4 2h2v8h-2zm4-3h2v14h-2z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 4h16v4h-2V6H13v14h3v2H8v-2h3V6H6v2H4z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 4.3 19.7 22l1.3-1.3L3.3 3zM12 5c-.9 0-1.8.1-2.6.4l1.7 1.7c.3 0 .6-.1.9-.1 4 0 7 3.6 7 5 0 .5-.4 1.3-1 2.1l1.5 1.5c1.1-1.2 2-2.6 2-3.6 0-2.4-4-7-9-7zM5 7.4C3.2 8.8 2 10.9 2 12c0 2.4 4 7 9 7 1.5 0 2.9-.5 4.1-1.2l-1.6-1.6c-.8.5-1.6.8-2.5.8-4 0-7-3.6-7-5 0-.6.5-1.5 1.2-2.4z"/></symbol>
+  <symbol id="i-vol-off" viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9zm13 1.1 1.4-1.4 1.8 1.8 1.8-1.8 1.4 1.4-1.8 1.8 1.8 1.8-1.4 1.4-1.8-1.8-1.8 1.8-1.4-1.4 1.8-1.8z"/></symbol>
+  <symbol id="i-lock-open" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4v3H6v10h12V10h-8V7a2 2 0 1 1 4 0v1h2V7a4 4 0 0 0-4-4z"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm16 0h-2V6h-3V4h5zm0 6h-2v3h-3v2h5zM9 20H4v-5h2v3h3z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 5a7 7 0 0 1 6.7 9h-2.1A5 5 0 1 0 12 7v3L7 6l5-4z"/></symbol>
+  <symbol id="i-captions" viewBox="0 0 24 24"><path d="M3 4h18v16H3zm3 5v6h4v-2H8V9zm7 0v6h4v-2h-2V9z"/></symbol>
+  <symbol id="i-stock" viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3v14H4V7zm2 0h6V6a3 3 0 0 0-6 0z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 1.6 5.4L19 9l-5.4 1.6L12 16l-1.6-5.4L5 9l5.4-1.6zM19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9v2H4zm12 0h4v2h-4zM4 11h3v2H4zm6 0h10v2H10zM4 16h11v2H4zm14 0h2v2h-2z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 2 9l10 6 10-6zm0 12.5L4.7 11 2 12.6l10 6 10-6-2.7-1.6z"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9h2a7 7 0 1 1 7 7v2a9 9 0 0 0 0-18zm5.7 4.3-4.9 4.9a1.8 1.8 0 1 1-1.6-1.6l4.9-4.9z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 10h4v4H5zm5 0h4v4h-4zm5 0h4v4h-4z"/></symbol>
+  <symbol id="i-transition" viewBox="0 0 24 24"><path d="M3 5h8v14H3zm10 0h8v14h-8zM11 8l2 4-2 4z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v2h-2zm0 4h2v6h-2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 0-5.6 11.2L2 16.6 3.4 18l2.4-2.4A7 7 0 1 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 4 2 12l6 8 1.6-1.2L4.5 12l5.1-6.8zM16 4l-1.6 1.2L19.5 12l-5.1 6.8L16 20l6-8z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M12 2.6 21.4 12 12 21.4 2.6 12z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 3h11v13h-3v5H5V8h3zm2 2v3h6v6h1V5zm-3 5v9h9v-9z"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><path d="M9 3h6v2h3v16H6V5h3zm2 0v2h2V3zM8 7v12h8V7z"/></symbol>
+  <symbol id="i-dup" viewBox="0 0 24 24"><path d="M8 3h13v13h-3v5H3V8h5zm2 2v3h6v6h3V5zm-5 5v9h9v-9z"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7z"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m12 5.5 7.5 8.5h-5v5h-5v-5h-5z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m12 18.5-7.5-8.5h5V5h5v5h5z"/></symbol>
+  <symbol id="i-ungroup" viewBox="0 0 24 24"><path d="M3 5h8v8H3zm10 6h8v8h-8z"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand"><span class="mark">S</span><span class="brandname">SteinCut</span></div>
+      <button class="btn ghost icon" id="btnProjects" title="Projetos (salvos no navegador)"><svg class="ic"><use href="#i-folder"/></svg></button>
+      <input id="projectName" class="project-name" value="Sem título" spellcheck="false" aria-label="Nome do projeto" />
+      <span class="proj-info" id="projInfo">1920×1080 · 30fps</span>
+      <span class="savestate" id="saveState">salvo</span>
+    </div>
+    <div class="tb-mid">
+      <button class="btn ghost icon" id="btnUndo" title="Desfazer (Ctrl+Z)"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="btn ghost icon" id="btnRedo" title="Refazer (Ctrl+Y)"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <span class="sep"></span>
+      <button class="btn ghost" id="btnSplit" title="Cortar no playhead (B)"><svg class="ic"><use href="#i-cut"/></svg><span>Cortar</span></button>
+      <button class="btn ghost icon2" id="btnTrimL" title="Cortar à esquerda do playhead (Q)">Q</button>
+      <button class="btn ghost icon2" id="btnTrimR" title="Cortar à direita do playhead (W)">W</button>
+      <button class="btn ghost icon" id="btnDelete" title="Excluir (Del)"><svg class="ic"><use href="#i-trash"/></svg></button>
+      <span class="sep"></span>
+      <button class="btn ghost icon on" id="btnSnap" title="Ímã / snap (S)"><svg class="ic"><use href="#i-magnet"/></svg></button>
+    </div>
+    <div class="tb-right">
+      <select id="previewQuality" class="sel sm" title="Resolução da prévia">
+        <option value="540">Prévia 540p</option>
+        <option value="720">Prévia 720p</option>
+        <option value="1080">Prévia 1080p</option>
+      </select>
+      <button class="btn ghost icon" id="btnSettings" title="Configurações do projeto"><svg class="ic"><use href="#i-settings"/></svg></button>
+      <button class="btn ghost icon2" id="btnHelp" title="Atalhos e sobre">?</button>
+      <button class="btn primary" id="btnExport"><svg class="ic"><use href="#i-download"/></svg><span>Exportar</span></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="left panel">
+      <div class="tabs" id="panelTabs">
+        <button class="tab on" data-tab="media" title="Mídia"><svg class="ic"><use href="#i-video"/></svg><span>Mídia</span></button>
+        <button class="tab" data-tab="text" title="Texto"><svg class="ic"><use href="#i-text"/></svg><span>Texto</span></button>
+        <button class="tab" data-tab="fx" title="Efeitos e filtros"><svg class="ic"><use href="#i-filter"/></svg><span>FX</span></button>
+        <button class="tab" data-tab="templates" title="Modelos de projeto"><svg class="ic"><use href="#i-layers"/></svg><span>Modelos</span></button>
+        <button class="tab" data-tab="audio" title="Áudio e sons"><svg class="ic"><use href="#i-audio"/></svg><span>Áudio</span></button>
+        <button class="tab" data-tab="stock" title="Banco de imagens"><svg class="ic"><use href="#i-stock"/></svg><span>Stock</span></button>
+        <button class="tab" data-tab="cc" title="Legendas"><svg class="ic"><use href="#i-captions"/></svg><span>Legendas</span></button>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+      <div class="panel-foot">
+        <button class="btn wide" id="btnImport"><svg class="ic"><use href="#i-upload"/></svg><span>Importar mídia</span></button>
+      </div>
+    </aside>
+
+    <div class="splitter split-v" id="splitLeft" title="Redimensionar biblioteca"></div>
+
+    <section class="stage">
+      <div class="stage-inner" id="stageInner">
+        <canvas id="preview" width="960" height="540"></canvas>
+        <div class="drop-hint" id="dropHint">
+          <div class="dh-inner">
+            <div class="dh-title">Jogue arquivos aqui</div>
+            <div class="dh-sub">Vídeo, imagem e áudio ficam salvos no seu navegador. Nada sai do PC.</div>
+            <div class="dh-keys"><kbd>Espaço</kbd> play · <kbd>B</kbd> split · <kbd>Q</kbd>/<kbd>W</kbd> cortar pontas</div>
+          </div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="btn play" id="btnPlay" title="Play/Pause (Espaço)"><svg class="ic"><use href="#i-play"/></svg></button>
+        <span class="timecode" id="timecode">00:00.00</span>
+        <span class="dur" id="durationLabel">/ 00:00.00</span>
+        <span class="spacer"></span>
+        <label class="chk" title="Repetir ao chegar no fim"><input type="checkbox" id="loopChk" /><svg class="ic sm"><use href="#i-loop"/></svg><span>Repetir</span></label>
+        <button class="btn ghost sm" id="btnFit" title="Ajustar zoom da timeline"><svg class="ic sm"><use href="#i-fit"/></svg><span>Ajustar</span></button>
+        <button class="btn ghost sm" id="btnFull" title="Tela cheia"><svg class="ic sm"><use href="#i-expand"/></svg><span>Tela cheia</span></button>
+      </div>
+    </section>
+
+    <div class="splitter split-v" id="splitRight" title="Redimensionar inspetor"></div>
+
+    <aside class="right panel">
+      <div class="inspector" id="inspector"></div>
+    </aside>
+  </main>
+
+  <div class="splitter split-h" id="splitBottom" title="Redimensionar timeline"></div>
+
+  <section class="bottom">
+    <div class="tl-tools">
+      <button class="btn ghost sm" id="addTrack"><svg class="ic sm"><use href="#i-plus"/></svg> Camada</button>
+      <button class="btn ghost sm" id="addFilterTrack"><svg class="ic sm"><use href="#i-filter"/></svg> Filtro</button>
+      <div class="scope-bar" id="scopeBar" hidden></div>
+      <span class="tl-time" id="tlTime">00:00.00</span>
+      <span class="spacer"></span>
+      <button class="btn ghost icon sm" id="zoomOut" title="Diminuir zoom">−</button>
+      <span class="zoomval" id="zoomVal">100%</span>
+      <button class="btn ghost icon sm" id="zoomIn" title="Aumentar zoom">+</button>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="tl-heads" id="heads"></div>
+      <div class="tl-body" id="tlBody">
+        <div class="tl-canvas" id="tlCanvas">
+          <div class="ruler" id="ruler"><canvas id="rulerCanvas"></canvas></div>
+          <div class="lanes" id="lanes"></div>
+          <div class="playhead" id="playhead"><span class="ph-cap"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toasts"></div>
+<div class="drop-veil"></div>
+
+<script>
+  window.__scErrors = [];
+  addEventListener('error', (e) => { window.__scErrors.push(String(e.message) + ' @' + e.filename + ':' + e.lineno); });
+  addEventListener('unhandledrejection', (e) => { window.__scErrors.push('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
