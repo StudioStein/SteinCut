@@ -545,6 +545,8 @@ export function renderFrame(outCtx, W, H, t) {
         tmp.filter = cssFilter(adj);
         drawTrack(tmp, lastDrawn, t, W, H);
         tmp.filter = 'none';
+        // ajustes tonais novos (exposição, contraste real, etc.)
+        if (needsPixelAdjust(adj)) applyPixelAdjust(tmp, W, H, adj);
         content.setTransform(1, 0, 0, 1, 0, 0);
         content.globalAlpha = 1; content.globalCompositeOperation = 'source-over'; content.filter = 'none';
         content.drawImage(B.prev, 0, 0);
@@ -562,6 +564,7 @@ export function renderFrame(outCtx, W, H, t) {
         content.globalAlpha = 1;
         content.drawImage(B.tmp, 0, 0);
         content.filter = 'none';
+        if (needsPixelAdjust(adj)) applyPixelAdjust(content, W, H, adj);
       }
       continue;
     }
