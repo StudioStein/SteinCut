@@ -1,6 +1,6 @@
 {
   "name": "steincut",
-  "version": "0.10.33",
+  "version": "0.10.34",
   "private": true,
   "description": "Editor de vídeo local-first que roda 100% no navegador",
   "license": "MIT",

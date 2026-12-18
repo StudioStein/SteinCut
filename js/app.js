@@ -388,7 +388,7 @@ function helpModal() {
     ];
     body.append(h('table.keys', keys.map(([k, v]) => h('tr', h('td.k', k), h('td', v)))));
     body.append(h('div.divider'));
-    body.append(h('p.hint', 'SteinCut v0.10.33 — editor de vídeo local. Nada é enviado para servidores: mídia no IndexedDB, projetos no localStorage, render no seu navegador.'));
+    body.append(h('p.hint', 'SteinCut v0.10.34 — editor de vídeo local. Nada é enviado para servidores: mídia no IndexedDB, projetos no localStorage, render no seu navegador.'));
     body.append(h('p.hint', 'API de plugins: window.SteinCut — veja plugins/exemplo.js.'));
   });
 }
@@ -704,7 +704,7 @@ function bindKeys() {
 /* ------------------------------ plug-ins API ------------------------------ */
 function setupAPI() {
   const api = {
-    version: '0.10.33',
+    version: '0.10.34',
     get project() { return S.project; },
     state: S,
     assets,
@@ -811,7 +811,7 @@ async function boot() {
     reloadProject();
     toast('Projeto aberto: ' + proj.name);
   };
-  console.log('%cSteinCut v0.10.33', 'color:#b5f24b;font-weight:700', '— pronto. API em window.SteinCut');
+  console.log('%cSteinCut v0.10.34', 'color:#b5f24b;font-weight:700', '— pronto. API em window.SteinCut');
 }
 
 document.addEventListener('DOMContentLoaded', boot);

@@ -3,6 +3,8 @@
 Editor de vídeo **local-first** que roda 100% no navegador. Sem backend, sem upload, sem instalação.
 Mídia fica no seu computador (IndexedDB), o projeto é salvo automaticamente no navegador (localStorage).
 
+🔗 **App online**: <https://steincut.netlify.app/>
+
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-b5f24b)](./LICENSE)
 [![Sem backend](https://img.shields.io/badge/backend-nenhum-b5f24b)]()
 [![Chrome/Edge](https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-b5f24b)]()

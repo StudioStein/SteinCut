@@ -1247,7 +1247,7 @@ function drawRuler() {
   }
 
   let step = 1;
-  const targets = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
+  const targets = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600, 7200, 14400, 28800, 86400];
   for (const s of targets) { if (s * S.pps >= 64) { step = s; break; } step = s; }
   const start = Math.floor((viewL / S.pps) / step) * step;
   const end = (viewL + viewW) / S.pps;
@@ -1324,9 +1324,19 @@ function trackAtY(y) {
 /* ------------------------------- eventos ------------------------------- */
 function onRulerDown(e) {
   e.preventDefault();
-  const move = (ev) => seek(snapPlayhead(timeFromClientX(ev.clientX)));
+  const move = (ev) => {
+    const raw = timeFromClientX(ev.clientX);
+    const sn = snapTime(raw, null, true);
+    if (sn !== raw) showSnapLine(sn); else hideSnapLine();
+    // o snap magnético tem prioridade sobre o snap de frame
+    seek(sn !== raw ? sn : snapPlayhead(raw));
+  };
   move(e);
-  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  const up = () => {
+    hideSnapLine();
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+  };
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
 }
@@ -1425,14 +1435,34 @@ function onClipDown(e) {
     keys0: clip.keys ? JSON.parse(JSON.stringify(clip.keys)) : null,
     sub0: clip.sub ? JSON.parse(JSON.stringify(clip.sub.clips)) : null,
     group,
+    scroll0: bodyEl.scrollLeft,
+    lastX: e.clientX, lastY: e.clientY, autoRaf: 0,
     trackId: clip.trackId, changed: false,
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
+  drag.autoRaf = requestAnimationFrame(autoScroll);
 }
 
-const snapPoints = (excludeId) => {
-  const pts = [0, S.time];
+/** Rola a timeline quando o ponteiro chega perto da borda durante um arrasto. */
+function autoScroll() {
+  if (!drag) return;
+  const r = bodyEl.getBoundingClientRect();
+  const edge = 56;
+  let d = 0;
+  if (drag.lastX > r.right - edge) d = Math.ceil(((drag.lastX - (r.right - edge)) / edge) * 24);
+  else if (drag.lastX < r.left + edge) d = -Math.ceil((((r.left + edge) - drag.lastX) / edge) * 24);
+  if (d) {
+    const before = bodyEl.scrollLeft;
+    bodyEl.scrollLeft = Math.max(0, before + d);
+    if (bodyEl.scrollLeft !== before) onMove({ clientX: drag.lastX, clientY: drag.lastY });
+  }
+  drag.autoRaf = requestAnimationFrame(autoScroll);
+}
+
+const snapPoints = (excludeId, skipTime = false) => {
+  const pts = [0];
+  if (!skipTime) pts.push(S.time);
   for (const c of scopeClips()) {
     if (c.id === excludeId) continue;
     pts.push(c.start, c.start + c.dur);
@@ -1440,11 +1470,11 @@ const snapPoints = (excludeId) => {
   return pts;
 };
 
-function snapTime(t, excludeId) {
+function snapTime(t, excludeId, skipTime = false) {
   if (!S.snap) return t;
   const thresh = 9 / S.pps;
   let best = t, bd = thresh;
-  for (const p of snapPoints(excludeId)) {
+  for (const p of snapPoints(excludeId, skipTime)) {
     const d = Math.abs(p - t);
     if (d < bd) { bd = d; best = p; }
   }
@@ -1461,7 +1491,10 @@ const hideSnapLine = () => { if (snapEl) snapEl.style.display = 'none'; };
 function onMove(e) {
   if (!drag) return;
   const { clip } = drag;
-  const dt = (e.clientX - drag.x0) / S.pps;
+  drag.lastX = e.clientX;
+  drag.lastY = e.clientY;
+  // o scroll automático conta como deslocamento do conteúdo
+  const dt = (e.clientX - drag.x0 + (bodyEl.scrollLeft - drag.scroll0)) / S.pps;
   if (Math.abs(e.clientX - drag.x0) > 2) drag.changed = true;
 
   if (drag.mode === 'move') {
@@ -1533,6 +1566,7 @@ function onMove(e) {
 function onUp() {
   window.removeEventListener('pointermove', onMove);
   window.removeEventListener('pointerup', onUp);
+  if (drag?.autoRaf) cancelAnimationFrame(drag.autoRaf);
   hideSnapLine();
   if (drag?.changed) {
     if (drag.mode === 'move' && drag.clip.trackId !== drag.trackId) emit('restructure');
@@ -1639,17 +1673,23 @@ export function zoomBy(factor, clientX) {
   const r = bodyEl.getBoundingClientRect();
   const ax = clientX != null ? clientX - r.left : r.width / 2;
   const tAt = (bodyEl.scrollLeft + ax) / S.pps;
-  S.pps = clamp(S.pps * factor, 6, 800);
-  document.getElementById('zoomVal').textContent = Math.round((S.pps / 55) * 100) + '%';
+  // zoom out sem limite prático: horas de vídeo cabem na tela
+  S.pps = clamp(S.pps * factor, 0.02, 800);
+  updateZoomLabel();
   renderTimeline();
   bodyEl.scrollLeft = Math.max(0, tAt * S.pps - ax);
+}
+
+function updateZoomLabel() {
+  const pct = (S.pps / 55) * 100;
+  document.getElementById('zoomVal').textContent = (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%';
 }
 
 export function setZoomFit() {
   const dur = projectDuration();
   const r = bodyEl.getBoundingClientRect();
-  S.pps = clamp((r.width - 40) / Math.max(1, dur), 6, 800);
-  document.getElementById('zoomVal').textContent = Math.round((S.pps / 55) * 100) + '%';
+  S.pps = clamp((r.width - 40) / Math.max(1, dur), 0.02, 800);
+  updateZoomLabel();
   bodyEl.scrollLeft = 0;
   renderTimeline();
 }
